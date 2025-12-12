@@ -1,0 +1,117 @@
+#ifndef CUB3D_H
+# define CUB3D_H
+
+#include <stdlib.h>
+#include "../minilibx/mlx.h"
+#include "../inc/libft.h"
+
+#define ESC_KEY 65307
+#define W_KEY 119
+#define A_KEY 97
+#define S_KEY 115
+#define D_KEY 100
+
+#define WIDTH 1080
+#define HEIGHT 720
+
+#define BLACK 0x000000
+#define GREEN 0x39FF14
+
+#define MINIMAP_WALL_FILL_COLOR 0x555555
+#define MINIMAP_TILE_SIZE 12
+#define MINIMAP_WALL_THICKNESS 1
+
+typedef struct s_player {
+	int x;
+	int y;
+	int color;
+} t_player;
+
+typedef struct s_dimensions {
+	int width;
+	int height;
+} t_dimensions;
+
+typedef struct s_objects {
+	int fd;
+} t_objects;
+
+typedef struct s_settings
+{
+	char	*no;
+	char	*so;
+	char	*we;
+	char	*ea;
+	char	*f;
+	char	*c;
+}	t_settings;
+
+typedef struct s_game {
+	void *mlx;
+	void *win;
+	t_player player;
+	char **map;
+	char **scene;
+	t_settings	*settings;
+} t_game;
+
+// mlx_hook.c
+int	close_window();
+int handle_key(int keycode, void *param);
+
+// mlx_draw.c
+void move_player(t_player *player, int dx, int dy);
+void draw_player(void *mlx_ptr, void *win_ptr, t_player *player);
+void clear_player(void *mlx_ptr, void *win_ptr, t_player *player);
+void update_player(t_game *game, int dx, int dy);
+
+// cub_parse.c
+int parse(int argc, char *argv[]);
+t_game setup_game(char *scene_file, t_dimensions *d);
+int check_usage_and_file_type(int argc, char *map_file);
+int validate_map_file(char *map_file);
+int check_map_line_lengths(int fd);
+int validate_line_lengths(int fd, size_t line_length);
+
+// Functions referenced but not implemented yet
+int is_playable(char *map_file);
+int check_map_objects(char *map_file);
+t_dimensions get_map_dimensions(char *scene_file);
+char **create_map(char *scene_file);
+
+char	**get_file(char *path);
+void	print_strarr(char **arr);
+int	split_file(char **arr, char ***settings, char ***map);
+#include "../src/strarr/strarr.h"
+
+// extract_settings.c
+t_settings	*extract_settings(char **settings);
+
+// extract .cub section.c
+// ho modificato settings.c per usare queste due al fine di normalizzare la mappa
+char **extract_settings_section(char **arr, int settings_size);
+char **extract_map_section(char **arr, int start_idx);
+
+// parse map
+int	validate_map(char **map);
+int is_valid_tile(char c);
+int is_spawn(char c);
+int	map_height(char **map);
+int	map_max_width(char **map);
+void normalize_map(char ***map);
+
+void	free_settings(t_settings *a);
+void	print_settings(t_settings *a);
+
+// check_settings.c
+int	check_settings(t_settings *settings);
+
+// draw & normalize minimap
+void put_px(t_game *g, int x, int y, int color);
+void draw_minimap(t_game *game);
+void draw_h_edge(t_game *g, int x0, int y0, int color);
+void draw_v_edge(t_game *g, int x0, int y0, int color);
+int	get_map_max_width(char **arr, int start);
+char *pad_line(char *line, int target_width);
+
+#endif
