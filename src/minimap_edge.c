@@ -1,6 +1,6 @@
 #include "../inc/cub3d.h"
 
-void draw_h_edge(t_game *g, int x0, int y0, int color)
+void draw_h_edge(t_img *img, int x0, int y0, int color)
 {
   int x;
   int y;
@@ -11,14 +11,14 @@ void draw_h_edge(t_game *g, int x0, int y0, int color)
     x = 0;
     while (x < MINIMAP_TILE_SIZE)
     {
-      put_px(g, x0 + x, y0 + y, color);
+      ft_mlx_pixel_put(img, x0 + x, y0 + y, color);
       x++;
     }
     y++;
   }
 }
 
-void draw_v_edge(t_game *g, int x0, int y0, int color)
+void draw_v_edge(t_img *img, int x0, int y0, int color)
 {
   int x;
   int y;
@@ -29,7 +29,7 @@ void draw_v_edge(t_game *g, int x0, int y0, int color)
     y = 0;
     while (y < MINIMAP_TILE_SIZE)
     {
-      put_px(g, x0 + x, y0 + y, color);
+      ft_mlx_pixel_put(img, x0 + x, y0 + y, color);
       y++;
     }
     x++;

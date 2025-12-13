@@ -54,10 +54,26 @@ void	parsing(t_game *game)
 	game->map = map;
 }
 
+void	initialization(t_game *game)
+{
+	game->mlx = mlx_init();
+	game->win = mlx_new_window(game->mlx, WIDTH, HEIGHT, "CUB3D");
+	
+	init_image(game);
+	
+	// init keys
+	game->keys.w_pressed = 0;
+	game->keys.a_pressed = 0;
+	game->keys.s_pressed = 0;
+	game->keys.d_pressed = 0;
+}
+
 void	free_all(t_game *game)
 {
 	if (game->settings)
 		free_settings(game->settings);
+	if (game->img.img)
+		mlx_destroy_image(game->mlx, game->img.img);
 }
 
 int	main()
@@ -65,19 +81,21 @@ int	main()
 	t_game game;
 
 	parsing(&game);
-
-	game.mlx = mlx_init();
-	game.win = mlx_new_window(game.mlx, WIDTH, HEIGHT, "CUB3D");
-	game.player.x = WIDTH / 2; // da impostare alla posizione della mappa
-	game.player.y = HEIGHT / 2; // idem
-	game.player.color = GREEN;
+	initialization(&game);
 	
-	//draw_player(game.mlx, game.win, &game.player);
-	//draw_3d_scene(&game);
-	draw_minimap(&game); // va dopo 3d_scene perch quando si ridisegna ogni frame il minimap non deve essere coperto
+	if (!find_player_spawn(game.map, &game.player.x, &game.player.y))
+	{
+		printf("Errore strano: non dovrebbe succedere mai perche gestito nel parsing\n");
+	}
 
+	game.player.color = RED;
+	
+	draw_minimap(&game);									    // per maggiore fluidità del movimento
 	mlx_hook(game.win, 17, 0, close_window, NULL);
-	mlx_hook(game.win, 2, 1, handle_key, &game);
+	mlx_hook(game.win, 2, 1L<<0, handle_keypress, &game);		// tasti premuti 
+	mlx_hook(game.win, 3, 1L<<1, handle_keyrelease, &game);		// tasti rilasciati
+	mlx_loop_hook(game.mlx, game_loop, &game);
+	
 	mlx_loop(game.mlx);
 
 
